@@ -1,0 +1,278 @@
+{
+	"info": {
+		"_postman_id": "c6c19136-9185-4851-82bb-e2ae0dcad6cf",
+		"name": "TeachersPro - Partners API - Public",
+		"description": "Documentación API para el registro de docentes asociados a un Partner.\n\nPara acceder, deberás solicitar acceso a la API al siguiente correo electrónico: [contact@teacherspro.com](https://mailto:contact@teacherspro.com)\n\nUna vez recibas la **API Key** de tu cuenta en tu correo electrónico, deberás reemplazar en las variables del Postman el valor de `API_KEY` por la API Key asignada a tu cuenta `.`\n\nAcá encontrarás los siguientes endpoints:\n\n- `GET /api/check-token` : Para validar el API Key.\n    \n- `GET /api/challenges`: Obtener el listado de desafíos.\n    \n- `POST /api/partner/teachers`: Registar nuevo docente asociado a la cuenta del partner.\n    \n- `GET /api/partner/teachers` : Obtener listado de docentes asociados a la cuenta del partner.\n    \n\nPara mayor información, puedes escribirnos al correo electrónico: [contact@teacherspro.com](https://mailto:contact@teacherspro.com)\n\nAtte: Equipo de TeachersPro.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "6504030"
+	},
+	"item": [
+		{
+			"name": "Challenges",
+			"item": [
+				{
+					"name": "Listado de desafíos",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{API_KEY}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "x-access-lang",
+								"value": "{{LANG}}",
+								"description": "Idioma de la respuesta (es | en | pt). Default: en",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{URL_API}}",
+							"host": [
+								"{{URL_API}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Teachers",
+			"item": [
+				{
+					"name": "Registrar nuevo docente",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{API_KEY}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "x-access-lang",
+								"value": "{{LANG}}",
+								"description": "Idioma de la respuesta (es | en | pt). Default: en",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"teacher@example.com\",\n  \"firstName\": \"Teacher\",\n  \"lastName\": \"Example\",\n  \"challengeId\": \"ca7c92ca-f669-4fd6-8109-110bebaa64a6\",\n  \"lang\": \"es\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{URL_API}}/partners/teachers",
+							"host": [
+								"{{URL_API}}"
+							],
+							"path": [
+								"partners",
+								"teachers"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Obtener listado de docentes",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{API_KEY}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "x-access-lang",
+								"value": "{{LANG}}",
+								"description": "Idioma de la respuesta (es | en | pt). Default: en",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{URL_API}}/partner/teachers?page=1&limit=10&column=createdAt&sort=desc",
+							"host": [
+								"{{URL_API}}"
+							],
+							"path": [
+								"partner",
+								"teachers"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1",
+									"description": "Página a cargar"
+								},
+								{
+									"key": "limit",
+									"value": "10",
+									"description": "Limite de resultados por página"
+								},
+								{
+									"key": "column",
+									"value": "createdAt",
+									"description": "Columna de ordenado (firstName, lastName, email, createdAt). Default: createdAt"
+								},
+								{
+									"key": "sort",
+									"value": "desc",
+									"description": "Ordenado (asc | desc). Default: desc"
+								},
+								{
+									"key": "search",
+									"value": null,
+									"description": "Buscar por nombre, apellido o correo electrónico",
+									"disabled": true
+								},
+								{
+									"key": "completedRegistration",
+									"value": "true",
+									"description": "Filtrar por registros completados (true | false)",
+									"disabled": true
+								},
+								{
+									"key": "completedChallenges",
+									"value": "true",
+									"description": "Filtrar por desafíos completados (true | false)",
+									"disabled": true
+								},
+								{
+									"key": "challengeId",
+									"value": null,
+									"description": "Filtrar docentes por desafío (uuid)",
+									"disabled": true
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "index",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "x-access-lang",
+						"value": "{{LANG}}",
+						"description": "Idioma de la respuesta (es | en | pt). Default: en",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{URL_API}}",
+					"host": [
+						"{{URL_API}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Validar API KEY",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{API_KEY}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "x-access-lang",
+						"value": "{{LANG}}",
+						"description": "Idioma de la respuesta (es | en | pt). Default: en",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{URL_API}}/check-token",
+					"host": [
+						"{{URL_API}}"
+					],
+					"path": [
+						"check-token"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{API_KEY}}",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "URL_API",
+			"value": "http://partners-api.teacherspro.com/api"
+		},
+		{
+			"key": "API_KEY",
+			"value": "API_KEY"
+		},
+		{
+			"key": "LANG",
+			"value": "es"
+		}
+	]
+}

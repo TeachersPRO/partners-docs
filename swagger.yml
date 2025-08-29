@@ -1,0 +1,627 @@
+openapi: 3.0.0
+info:
+  title: TeachersPro Partners API
+  version: 1.0.0
+  description: "Documentación API para el registro de docentes asociados a un Partner.<br><br>
+  Para acceder, deberás solicitar acceso a la API al siguiente correo electrónico: contact@teacherspro.com <br><br>
+  Una vez recibas la API Key de tu cuenta en tu correo electrónico, deberás asignar en `Authorize` el valor de tu `MY_API_KEY` y presionar el botón `Authorize`<br><br>
+  NOTA: Ejecuta este Swagger desde https://editor.swagger.io/"
+
+servers:
+  - url: https://partners-api.teacherspro.com/api
+
+paths:
+  /:
+    get:
+      tags:
+        - Check API Service
+      summary: Verifica si el servicio API se encuentra activo.
+      parameters:
+        - $ref: "#/components/parameters/LangResponses"
+      responses:
+        "200":
+          description: Lista de roles obtenida
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GlobalSingleMessageSuccess"
+              example: { "msg": "Bienvenido a APIRest." }
+        default:
+          description: Unexpected Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GlobalSingleError"
+
+  /check-token:
+    get:
+      security:
+        - Bearer: []
+      tags:
+        - Check API Key
+      summary: Verifica si la API Key es válida.
+      parameters:
+        - $ref: "#/components/parameters/LangResponses"
+      responses:
+        "200":
+          description: Mensaje de verificación del estado del token.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GlobalSingleMessageSuccess"
+              example:
+                {
+                  "msg": "The api key is valid!"
+                }
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GlobalUnauthorizedError"
+        default:
+          description: Unexpected Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GlobalSingleError"
+
+  /challenges:
+    get:
+      security:
+        - Bearer: []
+      tags:
+        - Challenges
+      summary: Obtener listado de desafíos disponibles.
+      parameters:
+        - $ref: "#/components/parameters/LangResponses"
+        - $ref: "#/components/parameters/LocaleChallenges"
+      responses:
+        "200":
+          description: Retorna el listado de desafíos disponibles.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChallengesSuccessResponse"
+              example:
+                {
+                  "data":
+                    [
+                      {
+                        "id": "22f7c019-2a5d-4bfd-a3b4-94619bf5785d",
+                        "title": "Aprendizaje autónomo",
+                        "description": "Este desafío establece un entorno propicio que permite al alumnado desarrollar habilidades de aprendizaje, identificando los estímulos necesarios para alcanzar los objetivos propuestos. Fomenta el interés, la motivación y la curiosidad por adquirir nuevos conocimientos, otorgando un propósito colectivo al trabajo diario en el aula.",
+                        "skills":
+                          [
+                            "APRENDIZAJE AUTÓNOMO",
+                            "MOTIVACIÓN E INTERÉS POR EL APRENDIZAJE ",
+                            "AUTOESTIMA Y AUTOCONCEPTO "
+                          ]
+                      }
+                    ]
+                }
+        "400":
+          description: Validation errors
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GlobalErrorsValidationsSchema"
+              example:
+                {
+                  "err": "Invalid params!",
+                  "errors":
+                    [
+                      {
+                        "received": "ess",
+                        "code": "invalid_enum_value",
+                        "options": [ "es", "en", "pt", "uz", "fi", "sv", "de" ],
+                        "path": [ "locale" ],
+                        "message": "locale is invalid enum value. Expected 'es' | 'en' | 'pt' | 'uz' | 'fi' | 'sv' | 'de', received ess",
+                      }
+                    ],schema:,headers:,examples:,description:,links:,encoding:,content:,example:,
+                }
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GlobalUnauthorizedError"
+        default:
+          description: Unexpected Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GlobalSingleError"
+
+  /partner/teachers:
+    post:
+      security:
+        - Bearer: []
+      tags:
+        - Partner - Teachers
+      summary: Registrar nuevo docente y asociarlo al partner.
+      description: Registra un nuevo docente y asocialo con un desafío. Cada nuevo docente quedará asociado a tu cuenta como partner.
+      parameters:
+        - $ref: "#/components/parameters/LangResponses"
+      requestBody:
+        description: Cuerpo de la solicitud
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BodyParamsCreateTeacher"
+            example:
+              {
+                "email": "user@example.com",
+                "firstName": "John",
+                "lastName": "Due",
+                "challengeId": "ca7c92ca-f669-4fd6-8109-110bebaa64a6",
+                "lang": "es"
+              }
+      responses:
+        "201":
+          description: Registro exitoso.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessRegisterTeacherResponse"
+              example:
+                {
+                  "msg": "The user has been registered successfully.",
+                  "data": {
+                    "id": "5b506200-cbb8-42a5-bab1-6e1587850e14",
+                    "email": "teacher@example.com",
+                    "firstName": "JOSE",
+                    "lastName": "VELASQUEZ",
+                    "lang": "es",
+                    "completedRegistration": false,
+                    "completedChallenges": false,
+                    "status": "pending_activation",
+                    "createdAt": "2025-08-28T06:13:48.331Z",
+                    "updatedAt": "2025-08-28T06:13:48.331Z",
+                    "challenge": {
+                      "id": "22f7c019-2a5d-4bfd-a3b4-94619bf5785d",
+                      "title": "Aprendizaje autónomo",
+                      "description": "Este desafío establece un entorno propicio que permite al alumnado desarrollar habilidades de aprendizaje, identificando los estímulos necesarios para alcanzar los objetivos propuestos. Fomenta el interés, la motivación y la curiosidad por adquirir nuevos conocimientos, otorgando un propósito colectivo al trabajo diario en el aula.",
+                      "skills": [
+                        "APRENDIZAJE AUTÓNOMO ",
+                        "MOTIVACIÓN E INTERÉS POR EL APRENDIZAJE ",
+                        "AUTOESTIMA Y AUTOCONCEPTO "
+                      ]
+                    }
+                  }
+                }
+        "400":
+          description: Validation errors
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GlobalErrorsValidationsSchema"
+              example:
+                {
+                  "err": "Invalid params!",
+                  "errors": [
+                    {
+                      "code": "invalid_type",
+                      "expected": "string",
+                      "received": "undefined",
+                      "path": [
+                        "email"
+                      ],
+                      "message": "email is required"
+                    },
+                    {
+                      "code": "invalid_type",
+                      "expected": "string",
+                      "received": "undefined",
+                      "path": [
+                        "firstName"
+                      ],
+                      "message": "firstName is required"
+                    },
+                    {
+                      "code": "invalid_type",
+                      "expected": "string",
+                      "received": "undefined",
+                      "path": [
+                        "lastName"
+                      ],
+                      "message": "lastName is required"
+                    },
+                    {
+                      "code": "invalid_type",
+                      "expected": "string",
+                      "received": "undefined",
+                      "path": [
+                        "challengeId"
+                      ],
+                      "message": "challengeId is required"
+                    }
+                  ]
+                }
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GlobalUnauthorizedError"
+        "422":
+          description: Unprocessable Entity
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GlobalSingleError"
+              example: { "err": "The selected challenge not found!" }
+        default:
+          description: Unexpected Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GlobalSingleError"
+    get:
+      security:
+        - Bearer: []
+      tags:
+        - Partner - Teachers
+      summary: Listar docentes registrados.
+      description: Lista los docentes registrados asociados a tu cuenta de partner y visualizar si ha confirmado el registro, si ha completado el desafío y puedes ver el desafío asociado a la cuenta del docente.
+      parameters:
+        - $ref: "#/components/parameters/LangResponses"
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/limit"
+        - $ref: "#/components/parameters/column"
+        - $ref: "#/components/parameters/sort"
+        - $ref: "#/components/parameters/searchTeacherFilter"
+        - $ref: "#/components/parameters/challengeIdFilter"
+      responses:
+        "200":
+          description: Success response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessTeachersListResponse"
+              example:
+                {
+                  "data": {
+                    "count": 3,
+                    "limit": 10,
+                    "page": 1,
+                    "pages": 1,
+                    "rows": [
+                      {
+                        "id": "b3b91f4b-beb6-4748-8902-e2f7371a0521",
+                        "firstName": "TEACHER",
+                        "lastName": "EXAMPLE",
+                        "email": "teacher@example.com",
+                        "lang": "es",
+                        "status": "pending_activation",
+                        "createdAt": "2025-08-28T05:55:48.487Z",
+                        "updatedAt": "2025-08-28T05:55:48.487Z",
+                        "completedChallenges": false,
+                        "completedRegistration": false,
+                        "challenge": {
+                          "id": "ca7c92ca-f669-4fd6-8109-110bebaa64a6",
+                          "title": "Aprendizaje autónomo",
+                          "description": "Este desafío establece un entorno propicio que permite al alumnado desarrollar habilidades de aprendizaje, identificando los estímulos necesarios para alcanzar los objetivos propuestos. Fomenta el interés, la motivación y la curiosidad por adquirir nuevos conocimientos, otorgando un propósito colectivo al trabajo diario en el aula.",
+                          "skills": [
+                            "APRENDIZAJE AUTÓNOMO ",
+                            "MOTIVACIÓN E INTERÉS POR EL APRENDIZAJE ",
+                            "AUTOESTIMA Y AUTOCONCEPTO "
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+        "400":
+          description: Validation errors
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GlobalErrorsValidationsSchema"
+              example:
+                {
+                  "err": "Invalid params!",
+                  "errors": [
+                    {
+                      "validation": "uuid",
+                      "code": "invalid_string",
+                      "message": "challengeId is invalid uuid",
+                      "path": [
+                        "challengeId"
+                      ]
+                    },
+                    {
+                      "received": "falsea",
+                      "code": "invalid_enum_value",
+                      "options": [
+                        "true",
+                        "false"
+                      ],
+                      "path": [
+                        "completedRegistration"
+                      ],
+                      "message": "completedRegistration is invalid enum value. Expected 'true' | 'false', received falsea"
+                    },
+                    {
+                      "received": "falsea",
+                      "code": "invalid_enum_value",
+                      "options": [
+                        "true",
+                        "false"
+                      ],
+                      "path": [
+                        "completedChallenges"
+                      ],
+                      "message": "completedChallenges is invalid enum value. Expected 'true' | 'false', received falsea"
+                    }
+                  ]
+                }
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GlobalUnauthorizedError"
+        default:
+          description: Unexpected Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GlobalSingleError"
+
+components:
+  securitySchemes:
+    Bearer:
+      type: http
+      scheme: bearer
+      description: 'Value: {ApiKey}'
+
+  parameters:
+    LangResponses:
+      name: x-access-lang
+      in: header
+      description: Idioma de respuesta del servicio.
+      required: false
+      schema:
+        type: string
+        enum: [ es, en, pt, uz, fi, sv, de ]
+        default: es
+    ApiKey:
+      name: authorization
+      in: header
+      description: API Key para uso
+      required: true
+      schema:
+        type: string
+    LocaleChallenges:
+      name: locale
+      in: query
+      description: Obtener listado de desafíos en un idioma específico.
+      required: false
+      schema:
+        type: string
+        enum: [ es, en, pt, uz, fi, sv, de ]
+        default: es
+    page:
+      name: page
+      in: query
+      description: Listar por página
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    limit:
+      name: limit
+      in: query
+      description: Limitador de resultados por página
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        default: 10
+    column:
+      name: column
+      in: query
+      description: Campo de ordenado de respuesta
+      required: false
+      schema:
+        type: string
+        enum: [ firstName, lastName, email, createdAt ]
+        default: createdAt
+    sort:
+      name: sort
+      in: query
+      description: Tipo de ordenado del listado.
+      required: false
+      schema:
+        type: string
+        enum: [ asc, desc ]
+        default: desc
+    searchTeacherFilter:
+      name: search
+      in: query
+      description: Filtrado docentes por nombre, apellido o correo electrónico.
+      required: false
+      schema:
+        type: string
+        minimum: 1
+    challengeIdFilter:
+      name: challengeId
+      in: query
+      description: Filtrar docentes por ID del desafío.
+      required: false
+      schema:
+        type: string
+        format: uuid
+
+  schemas:
+    GlobalSingleMessageSuccess:
+      type: object
+      properties:
+        msg:
+          type: string
+    GlobalSingleError:
+      type: object
+      properties:
+        err:
+          type: string
+    GlobalUnauthorizedError:
+      type: object
+      properties:
+        err:
+          type: string
+      example: { "err": "Unauthorized!" }
+    GlobalErrorsValidationsSchema:
+      type: object
+      properties:
+        err:
+          type: string
+        errors:
+          type: array
+          items:
+            type: object
+            required:
+              - code
+              - path
+              - message
+            properties:
+              validation:
+                type: string
+              code:
+                type: string
+              exact:
+                type: boolean
+              expected:
+                type: string
+              inclusive:
+                type: boolean
+              message:
+                type: string
+              minimum:
+                type: number
+              path:
+                type: array
+                items:
+                  type: string
+              options:
+                type: array
+                items:
+                  type: string
+              received:
+                type: string
+              type:
+                type: string
+
+    ChallengesSchema:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+        skills:
+          type: array
+          items:
+            type: string
+    ChallengesSuccessResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChallengesSchema"
+
+    BodyParamsCreateTeacher:
+      type: object
+      required:
+        - email
+        - firstName
+        - lastName
+        - challengeId
+      properties:
+        email:
+          type: string
+          format: email
+        firstName:
+          type: string
+        lastName:
+          type: string
+        challengeId:
+          type: string
+          format: uuid
+        lang:
+          type: string
+          enum: [ es, en, pt, uz, fi, sv, de ]
+          nullable: true
+          default: es
+    ObjectPartnersTeachers:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        firstName:
+          type: string
+        lastName:
+          type: string
+        lang:
+          type: string
+          enum: [ es, en, pt, uz, fi, sv, de ]
+          nullable: true
+          default: es
+        status:
+          type: string
+          enum: [ pending_activation, active, suspended ]
+        completedRegistration:
+          type: boolean
+        completedChallenges:
+          type: boolean
+        createdAt:
+          type: string
+          format: date
+        updatedAt:
+          type: string
+          format: date
+        challenge:
+          type: object
+          properties:
+            id:
+              type: string
+            title:
+              type: string
+            description:
+              type: string
+            skills:
+              type: array
+              items:
+                type: string
+    SuccessRegisterTeacherResponse:
+      type: object
+      properties:
+        msg:
+          type: string
+        data:
+          $ref: "#/components/schemas/ObjectPartnersTeachers"
+    SuccessTeachersListResponse:
+      type: object
+      properties:
+        count:
+          type: number
+        limit:
+          type: number
+        page:
+          type: number
+        pages:
+          type: number
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/ObjectPartnersTeachers"
